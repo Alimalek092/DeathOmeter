@@ -193,7 +193,7 @@
   globe.add(new THREE.LineSegments(ggeo, gmat));
 
   /* land dots */
-  var pts = [], N = 26000, ga = Math.PI * (3 - Math.sqrt(5));
+  var pts = [], N = 56000, ga = Math.PI * (3 - Math.sqrt(5));
   for (var k = 0; k < N; k++) {
     var y = 1 - 2 * (k + 0.5) / N, rr = Math.sqrt(1 - y * y), ph = k * ga, x = Math.cos(ph) * rr, z = Math.sin(ph) * rr;
     if (onLand(Math.asin(y) * 180 / Math.PI, Math.atan2(x, z) * 180 / Math.PI)) pts.push(x, y, z);
@@ -205,7 +205,7 @@
     transparent: true,
     depthWrite: false,
     vertexShader: "uniform vec3 uSun;uniform float uNight,uPx,uRef;varying float vDay;void main(){vec3 n=normalize(position);vDay=mix(1.0,smoothstep(-0.12,0.2,dot(n,uSun)),uNight);vec4 mv=modelViewMatrix*vec4(position*1.001,1.0);gl_PointSize=uPx*uRef/-mv.z;gl_Position=projectionMatrix*mv;}",
-    fragmentShader: "uniform vec3 uLN,uLD;varying float vDay;void main(){float d=length(gl_PointCoord-0.5)*2.0;if(d>1.0)discard;float a=smoothstep(1.0,0.55,d);vec3 c=mix(uLN,uLD,vDay);gl_FragColor=vec4(c,a*mix(0.8,0.95,vDay));}"
+    fragmentShader: "uniform vec3 uLN,uLD;varying float vDay;void main(){float d=length(gl_PointCoord-0.5)*2.0;if(d>1.0)discard;float a=smoothstep(1.0,0.35,d);vec3 c=mix(uLN,uLD,vDay);gl_FragColor=vec4(c,a*mix(0.88,0.98,vDay));}"
   })));
 
   /* night lights near large cities */
@@ -291,8 +291,8 @@
 
   /* ---------- theme ---------- */
   var THEMES = {
-    dark: { bg: 0x05070c, nc: [0.020, 0.032, 0.060], dc: [0.070, 0.115, 0.190], warm: [0.0605, 0.033, 0.0132], ln: [0.32, 0.42, 0.62], ld: [0.66, 0.78, 0.94], c1: [1, 0.95, 0.82], c2: [0.95, 0.78, 0.45], ac: [0.26, 0.44, 0.80], aa: 0.5, lc: [1, 0.82, 0.5], la: 0.85, grat: 0x9fb4d8, gop: 0.09, add: 1 },
-    light: { bg: 0xeceff5, nc: [0.66, 0.71, 0.83], dc: [0.93, 0.96, 1.0], warm: [0.05, 0.02, -0.03], ln: [0.16, 0.23, 0.40], ld: [0.17, 0.27, 0.47], c1: [0.72, 0.40, 0.04], c2: [0.58, 0.30, 0.02], ac: [0.35, 0.55, 0.95], aa: 0.5, lc: [0.85, 0.5, 0.1], la: 0.55, grat: 0x2a3a5c, gop: 0.1, add: 0 }
+    dark: { bg: 0x05070c, nc: [0.020, 0.032, 0.060], dc: [0.070, 0.115, 0.190], warm: [0.0605, 0.033, 0.0132], ln: [0.42, 0.54, 0.76], ld: [0.76, 0.86, 0.98], c1: [1, 0.95, 0.82], c2: [0.95, 0.78, 0.45], ac: [0.26, 0.44, 0.80], aa: 0.5, lc: [1, 0.82, 0.5], la: 0.85, grat: 0x9fb4d8, gop: 0.09, add: 1 },
+    light: { bg: 0xeceff5, nc: [0.66, 0.71, 0.83], dc: [0.93, 0.96, 1.0], warm: [0.05, 0.02, -0.03], ln: [0.14, 0.22, 0.40], ld: [0.18, 0.28, 0.50], c1: [0.72, 0.40, 0.04], c2: [0.58, 0.30, 0.02], ac: [0.35, 0.55, 0.95], aa: 0.5, lc: [0.85, 0.5, 0.1], la: 0.55, grat: 0x2a3a5c, gop: 0.1, add: 0 }
   };
   var theme = "dark";
   function applyTheme(m) {
@@ -367,7 +367,7 @@
     var wpp = 2 * baseDist * TAN / h;
     holder.position.set(((left + right) / 2 - w / 2) * wpp, ((botRes - topRes) / 2) * wpp, 0);
     var sc = dia / 650;
-    pxU.value = clamp(2.0 * sc, 1.1, 3.4) * dpr;
+    pxU.value = clamp(2.7 * sc, 1.85, 4.2) * dpr;
     pxEv.value = clamp(34 * sc, 22, 64) * dpr;
     pxSel.value = clamp(46 * sc, 34, 74) * dpr;
     applyZoom();
