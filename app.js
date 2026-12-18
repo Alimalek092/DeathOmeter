@@ -159,8 +159,8 @@
 
   var V3 = function () { return { value: new THREE.Vector3() }; };
   var sunU = { value: new THREE.Vector3(1, 0, 0) }, nightU = { value: 1 };
-  var uNC = V3(), uDC = V3(), uWarm = V3(), uLN = V3(), uLD = V3(), uC1 = V3(), uC2 = V3(), uAC = V3(), uLC = V3();
-  var uAdd = { value: 1 }, uAA = { value: 0.5 }, uLA = { value: 0.9 };
+  var uNC = V3(), uDC = V3(), uWarm = V3(), uLN = V3(), uLD = V3(), uC1 = V3(), uC2 = V3(), uAC = V3();
+  var uAdd = { value: 1 }, uAA = { value: 0.5 };
   var pxU = { value: 2 }, pxEv = { value: 30 }, pxSel = { value: 44 }, refU = { value: 4.2 }, timeU = { value: 0 }, lifeU = { value: 7 };
 
   var body = new THREE.Mesh(
@@ -207,30 +207,6 @@
     vertexShader: "uniform vec3 uSun;uniform float uNight,uPx,uRef;varying float vDay;void main(){vec3 n=normalize(position);vDay=mix(1.0,smoothstep(-0.12,0.2,dot(n,uSun)),uNight);vec4 mv=modelViewMatrix*vec4(position*1.001,1.0);gl_PointSize=uPx*uRef/-mv.z;gl_Position=projectionMatrix*mv;}",
     fragmentShader: "uniform vec3 uLN,uLD;varying float vDay;void main(){float d=length(gl_PointCoord-0.5)*2.0;if(d>1.0)discard;float a=smoothstep(1.0,0.35,d);vec3 c=mix(uLN,uLD,vDay);gl_FragColor=vec4(c,a*mix(0.88,0.98,vDay));}"
   })));
-
-  /* night lights near large cities */
-  var lp = [];
-  REGIONS.forEach(function (r) {
-    r[3].forEach(function (pl) {
-      var n = Math.round(4 + r[1] * 3);
-      for (var i = 0; i < n; i++) {
-        var q = i ? scatter([0, 0, r[2] * 0.35], pl) : [pl[1], pl[2]];
-        var v = toVec(q[0], q[1]);
-        lp.push(v[0], v[1], v[2]);
-      }
-    });
-  });
-  var lgeo = new THREE.BufferGeometry();
-  lgeo.setAttribute("position", new THREE.Float32BufferAttribute(lp, 3));
-  var lmat = new THREE.ShaderMaterial({
-    uniforms: { uSun: sunU, uNight: nightU, uPx: pxU, uRef: refU, uLC: uLC, uLA: uLA, uAdd: uAdd },
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    vertexShader: "uniform vec3 uSun;uniform float uNight,uPx,uRef;varying float vN;void main(){vec3 n=normalize(position);vN=mix(0.0,1.0-smoothstep(-0.12,0.2,dot(n,uSun)),uNight);vec4 mv=modelViewMatrix*vec4(position*1.003,1.0);gl_PointSize=uPx*uRef/-mv.z*1.25;gl_Position=projectionMatrix*mv;}",
-    fragmentShader: "uniform vec3 uLC;uniform float uLA,uAdd;varying float vN;void main(){float d=length(gl_PointCoord-0.5)*2.0;if(d>1.0)discard;float a=exp(-d*d*3.0)*vN*uLA;gl_FragColor=uAdd>0.5?vec4(uLC*a,a):vec4(uLC,a);}"
-  });
-  globe.add(new THREE.Points(lgeo, lmat));
 
   /* events */
   var MAX = 2200, evPos = new Float32Array(MAX * 3), evBirth = new Float32Array(MAX).fill(-1e6), evIdx = 0;
@@ -291,8 +267,8 @@
 
   /* ---------- theme ---------- */
   var THEMES = {
-    dark: { bg: 0x05070c, nc: [0.020, 0.032, 0.060], dc: [0.070, 0.115, 0.190], warm: [0.0605, 0.033, 0.0132], ln: [0.42, 0.54, 0.76], ld: [0.76, 0.86, 0.98], c1: [1, 0.95, 0.82], c2: [0.95, 0.78, 0.45], ac: [0.26, 0.44, 0.80], aa: 0.5, lc: [1, 0.82, 0.5], la: 0.85, grat: 0x9fb4d8, gop: 0.09, add: 1 },
-    light: { bg: 0xeceff5, nc: [0.66, 0.71, 0.83], dc: [0.93, 0.96, 1.0], warm: [0.05, 0.02, -0.03], ln: [0.14, 0.22, 0.40], ld: [0.18, 0.28, 0.50], c1: [0.72, 0.40, 0.04], c2: [0.58, 0.30, 0.02], ac: [0.35, 0.55, 0.95], aa: 0.5, lc: [0.85, 0.5, 0.1], la: 0.55, grat: 0x2a3a5c, gop: 0.1, add: 0 }
+    dark: { bg: 0x05070c, nc: [0.020, 0.032, 0.060], dc: [0.070, 0.115, 0.190], warm: [0.0605, 0.033, 0.0132], ln: [0.42, 0.54, 0.76], ld: [0.76, 0.86, 0.98], c1: [1, 0.95, 0.82], c2: [0.95, 0.78, 0.45], ac: [0.26, 0.44, 0.80], aa: 0.5, grat: 0x9fb4d8, gop: 0.09, add: 1 },
+    light: { bg: 0xeceff5, nc: [0.66, 0.71, 0.83], dc: [0.93, 0.96, 1.0], warm: [0.05, 0.02, -0.03], ln: [0.14, 0.22, 0.40], ld: [0.18, 0.28, 0.50], c1: [0.72, 0.40, 0.04], c2: [0.58, 0.30, 0.02], ac: [0.35, 0.55, 0.95], aa: 0.5, grat: 0x2a3a5c, gop: 0.1, add: 0 }
   };
   var theme = "dark";
   function applyTheme(m) {
@@ -302,16 +278,15 @@
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.setAttribute("content", m === "dark" ? "#05070c" : "#eceff5");
     renderer.setClearColor(T.bg, 1);
-    [[uNC, T.nc], [uDC, T.dc], [uWarm, T.warm], [uLN, T.ln], [uLD, T.ld], [uC1, T.c1], [uC2, T.c2], [uAC, T.ac], [uLC, T.lc]].forEach(function (p) {
+    [[uNC, T.nc], [uDC, T.dc], [uWarm, T.warm], [uLN, T.ln], [uLD, T.ld], [uC1, T.c1], [uC2, T.c2], [uAC, T.ac]].forEach(function (p) {
       p[0].value.set(p[1][0], p[1][1], p[1][2]);
     });
     uAA.value = T.aa;
     uAdd.value = T.add;
-    uLA.value = T.la;
     gmat.color.setHex(T.grat);
     gmat.opacity = T.gop;
     var bl = T.add ? THREE.AdditiveBlending : THREE.NormalBlending;
-    evMat.blending = atmMat.blending = lmat.blending = selPts.material.blending = bl;
+    evMat.blending = atmMat.blending = selPts.material.blending = bl;
     stars.visible = !!T.add;
     $("bTheme").setAttribute("aria-label", m === "dark" ? "Switch to light mode" : "Switch to dark mode");
     try { localStorage.setItem("earthtime-theme", m); } catch (e) {}
